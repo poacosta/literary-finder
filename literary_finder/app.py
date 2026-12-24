@@ -51,27 +51,10 @@ def main():
     if os.path.exists(args.env_file):
         load_dotenv(args.env_file)
         print(f"✅ Loaded environment from: {args.env_file}")
-    else:
-        print(f"⚠️ Environment file not found: {args.env_file}")
-        print("Make sure to set your API keys as environment variables")
-    
-    # Check for required environment variables
-    required_vars = ["OPENAI_API_KEY"]
-    
-    missing_vars = []
-    for var in required_vars:
-        if not os.getenv(var):
-            missing_vars.append(var)
-    
-    if missing_vars:
-        print("❌ Missing required environment variables:")
-        for var in missing_vars:
-            print(f"   - {var}")
-        print(f"\nPlease set them in your {args.env_file} file or environment.")
-        print("\nExample .env file:")
-        print("OPENAI_API_KEY=sk-your_openai_key_here")
-        return
-    
+
+    if not os.getenv("OPENAI_API_KEY"):
+        print("Provide an OpenAI API key in the interface for each analysis.")
+
     # Display startup information
     print("🚀 Starting The Literary Finder Web Interface...")
     print(f"📍 Server: http://{args.host}:{args.port}")

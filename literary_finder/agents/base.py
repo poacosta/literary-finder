@@ -27,11 +27,12 @@ class BaseAgent(ABC):
 
     def __init__(
             self,
-            model_name: Optional[str] = None
-    ):
+            model_name: Optional[str] = None,
+            openai_api_key: Optional[str] = None,
+    ) -> None:
         # Initialize OpenAI LLM
         model_name = model_name or "gpt-4"
-        api_key = os.getenv("OPENAI_API_KEY")
+        api_key = openai_api_key or os.getenv("OPENAI_API_KEY")
         if not api_key:
             raise ValueError("OPENAI_API_KEY environment variable is required")
         self.llm = ChatOpenAI(
@@ -40,8 +41,8 @@ class BaseAgent(ABC):
         )
 
         # Will be set by subclasses
-        self.tools = []
-        self.agent = None
+        self.tools: list[Tool] = []
+        self.agent: AgentExecutor
 
         logger.info(f"Initialized {self.__class__.__name__} with OpenAI ({model_name})")
 
@@ -105,7 +106,10 @@ class BaseAgent(ABC):
 
     def _handle_error(self, error: Exception, context: str) -> Dict[str, Any]:
         """Handle errors gracefully and return error information."""
-        error_msg = f"Error in {self.__class__.__name__} during {context}: {str(error)}"
+        error_msg = (
+            f"Error in {type(self).__name__} during {context}: "
+            f"{type(error).__name__}"
+        )
         logger.error(error_msg)
 
         return {

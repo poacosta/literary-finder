@@ -31,9 +31,11 @@ class ContextualHistorian(BaseAgent):
     OUTPUT FORMAT: AuthorContext with biographical summary, dates, and historical context
     """
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.search_api = OpenAISearchAPI()
+    def __init__(
+            self, *, openai_api_key: Optional[str] = None, **kwargs: Any
+    ) -> None:
+        super().__init__(openai_api_key=openai_api_key, **kwargs)
+        self.search_api = OpenAISearchAPI(api_key=openai_api_key)
         self.tools = self.get_tools()
         self.agent = self._create_agent_executor()
 
