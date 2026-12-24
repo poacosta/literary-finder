@@ -20,18 +20,19 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "langchain>=0.1.0",
-    "langgraph>=0.0.40",
-    "langchain-openai>=0.1.0",
+    "langchain>=0.3.27,<0.4",
+    "langgraph>=0.6.6,<0.7",
+    "langchain-openai>=0.3.31,<0.4",
     "langsmith>=0.1.0",
     "pydantic>=2.5.0",
     "fastapi>=0.104.0",
     "uvicorn[standard]>=0.24.0",
     "requests>=2.31.0",
     "python-dotenv>=1.0.0",
-    "gradio>=3.50.0,<4.0.0",
+    "gradio==5.39.0",
+    "huggingface-hub>=0.33.5,<1",
     "httpx>=0.25.0",
-    "openai>=1.0.0",
+    "openai>=1.101,<2",
 ]
 
 [project.optional-dependencies]
@@ -73,6 +74,7 @@ disallow_untyped_defs = true
 minversion = "7.0"
 addopts = "-ra -q"
 testpaths = [
-    "tests",
+    "literary_finder/tests",
+    "test_gradio.py",
 ]
 asyncio_mode = "auto"

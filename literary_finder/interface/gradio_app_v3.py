@@ -4,10 +4,10 @@ import gradio as gr
 import logging
 import time
 import os
-from typing import Tuple, Optional
-from langsmith import traceable
-from ..orchestration import LiteraryFinderGraph
+from typing import Tuple
+from langsmith import tracing_context
 from ..config import LangSmithConfig
+from ..orchestration import LiteraryFinderGraph
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -17,39 +17,7 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Global graph instance
-literary_graph: Optional[LiteraryFinderGraph] = None
 
-
-def initialize_graph() -> str:
-    """Initialize the Literary Finder graph with OpenAI gpt-4o-mini."""
-    global literary_graph
-
-    try:
-        # Initialize LangSmith tracing
-        LangSmithConfig.setup_tracing("literary-finder-gradio")
-        
-        if LangSmithConfig.is_enabled():
-            logger.info("🔍 LangSmith tracing enabled for Gradio interface")
-        
-        # Check for required environment variables
-        if not os.getenv("OPENAI_API_KEY"):
-            return "⚠️ No OpenAI API key found in environment - users must provide their own"
-
-        literary_graph = LiteraryFinderGraph(
-            model_name="gpt-4o-mini",
-            enable_parallel=True,
-            enable_evaluation=True
-        )
-
-        return f"✅ Literary Finder initialized with OpenAI gpt-4o-mini"
-
-    except Exception as e:
-        logger.error(f"Failed to initialize Literary Finder: {e}")
-        return f"❌ Initialization failed: {str(e)}"
-
-
-@traceable(name="gradio_analyze_author")
 def analyze_author(
         author_name: str,
         enable_parallel: bool = True,
@@ -64,36 +32,26 @@ def analyze_author(
     author_name = author_name.strip()
 
     try:
-        # Set API keys if provided by user
-        if openai_api_key.strip():
-            os.environ["OPENAI_API_KEY"] = openai_api_key.strip()
-        if google_api_key.strip():
-            os.environ["GOOGLE_API_KEY"] = google_api_key.strip()
-            
-        # Check for required API keys
-        if not os.getenv("OPENAI_API_KEY"):
+        # Keep credentials and graph state local to this analysis.
+        openai_key = openai_api_key.strip() or os.getenv("OPENAI_API_KEY")
+        if not openai_key:
             return "❌ OpenAI API key is required. Please provide it in the API Key section.", "", ""
 
-        # Initialize or update graph if needed
-        global literary_graph
-        if not literary_graph:
-            init_msg = initialize_graph()
-            if "❌" in init_msg:
-                return init_msg, "", ""
-
-        # Create a custom graph if parallel setting is different
-        graph = literary_graph
-        if not enable_parallel:
-            graph = LiteraryFinderGraph(
-                model_name="gpt-4o-mini",
-                enable_parallel=False,
-                enable_evaluation=True
-            )
+        graph = LiteraryFinderGraph(
+            model_name="gpt-4o-mini",
+            enable_parallel=enable_parallel,
+            enable_evaluation=True,
+            openai_api_key=openai_key,
+            google_api_key=google_api_key.strip() or None,
+        )
 
         start_time = time.time()
 
-        # Process the author
-        result = graph.process_author(author_name)
+        # Never send an analysis using visitor credentials to server tracing.
+        supplied_keys = bool(openai_api_key.strip() or google_api_key.strip())
+        trace = not supplied_keys and LangSmithConfig.is_enabled()
+        with tracing_context(enabled=trace):
+            result = graph.process_author(author_name)
 
         processing_time = time.time() - start_time
 
@@ -146,8 +104,8 @@ def analyze_author(
             return error_msg, "", error_details
 
     except Exception as e:
-        logger.error(f"Unexpected error analyzing {author_name}: {e}")
-        return f"❌ Unexpected error: {str(e)}", "", ""
+        logger.error("Analysis failed (%s)", type(e).__name__)
+        return "❌ Analysis failed. Check your credentials and retry.", "", ""
 
 
 def create_gradio_app_v3() -> gr.Blocks:
@@ -311,16 +269,6 @@ def launch_app_v3(
         debug: bool = False
 ) -> None:
     """Launch the Gradio 5.x application."""
-
-    required_vars = ["OPENAI_API_KEY", "GOOGLE_API_KEY"]
-    missing_vars = [var for var in required_vars if not os.getenv(var)]
-
-    if missing_vars:
-        print("❌ Missing required environment variables:")
-        for var in missing_vars:
-            print(f"   - {var}")
-        print("\nPlease set these in your .env file or environment.")
-        return
 
     print("🚀 Starting The Literary Finder (Gradio 5.x)...")
     print(f"📍 Server will be available at: http://{server_name}:{server_port}")

@@ -76,13 +76,13 @@ class GoogleBooksAPI:
             return books
 
         except RetryError as e:
-            logger.error(f"All retry attempts failed for Google Books search: {e.last_exception}")
+            logger.error("Search retries exhausted (%s)", type(e).__name__)
             return []
         except requests.RequestException as e:
-            logger.error(f"Error searching Google Books: {e}")
+            logger.error("Error searching Google Books (%s)", type(e).__name__)
             return []
         except Exception as e:
-            logger.error(f"Unexpected error in Google Books search: {e}")
+            logger.error("Book search failed (%s)", type(e).__name__)
             return []
 
     @exponential_backoff(
@@ -110,13 +110,13 @@ class GoogleBooksAPI:
             return self._parse_book_info(volume_info, access_info)
 
         except RetryError as e:
-            logger.error(f"All retry attempts failed for Google Books book details: {e.last_exception}")
+            logger.error("Detail retries exhausted (%s)", type(e).__name__)
             return None
         except requests.RequestException as e:
-            logger.error(f"Error getting book details: {e}")
+            logger.error("Error getting book details (%s)", type(e).__name__)
             return None
         except Exception as e:
-            logger.error(f"Unexpected error getting book details: {e}")
+            logger.error("Book details unavailable (%s)", type(e).__name__)
             return None
 
     def _parse_book_info(self, volume_info: Dict[str, Any], access_info: Dict[str, Any] = None) -> Optional[BookInfo]:
@@ -160,5 +160,5 @@ class GoogleBooksAPI:
             )
 
         except Exception as e:
-            logger.error(f"Error parsing book info: {e}")
+            logger.error("Error parsing book info (%s)", type(e).__name__)
             return None

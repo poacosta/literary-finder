@@ -26,7 +26,7 @@ Welcome to The Literary Finder on Hugging Face Spaces! This AI-powered system tr
 ## Prerequisites & Requirements
 
 ### System Requirements
-- **Python**: 3.8 or higher
+- **Python**: 3.11 or higher
 - **Memory**: 512MB+ RAM available
 - **Network**: Internet connection for API calls
 - **Browser**: Modern web browser for interface access
@@ -109,7 +109,8 @@ Our system uses three specialized AI agents working together:
 
 ## Privacy & Security
 
-- **API Keys**: Stored temporarily in session only, never logged or saved
+- **API Keys**: Each analysis uses its own clients. Blank fields use the server defaults if configured.
+  Gradio disables LangSmith tracing for analyses that use visitor-supplied keys.
 - **No Data Persistence**: No user data or API keys are stored permanently
 - **Secure Processing**: All analysis happens in real-time with immediate cleanup
 

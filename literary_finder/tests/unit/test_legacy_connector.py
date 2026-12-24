@@ -33,7 +33,13 @@ def test_process_returns_dict(monkeypatch):
     agent._search_criticism = lambda author_name: "Criticism info"
     agent._search_themes_style = lambda author_name: "Themes info"
     agent._parse_legacy_results = lambda output, author_name: {"legacy": output}
+    monkeypatch.setattr(
+        type(agent.agent), "invoke",
+        lambda self, inputs: {"output": "Research result"},
+    )
     result = agent.process("Test Author")
+    assert result["success"] is True
+    assert result["data"]["legacy"] == "Research result"
     assert isinstance(result, dict)
     assert "data" in result
     # If process fails, data may be None
@@ -49,7 +55,13 @@ def test_process_empty_author(monkeypatch):
     agent._search_criticism = lambda author_name: ""
     agent._search_themes_style = lambda author_name: ""
     agent._parse_legacy_results = lambda output, author_name: {"legacy": output}
+    monkeypatch.setattr(
+        type(agent.agent), "invoke",
+        lambda self, inputs: {"output": "Research result"},
+    )
     result = agent.process("")
+    assert result["success"] is True
+    assert result["data"]["legacy"] == "Research result"
     assert isinstance(result, dict)
     # If process fails, data may be None
     if result["data"] is not None:

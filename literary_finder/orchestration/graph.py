@@ -23,10 +23,13 @@ class LiteraryFinderGraph:
 
     def __init__(
             self,
-            model_name: str = None,
+            model_name: Optional[str] = None,
             enable_parallel: bool = True,
-            enable_evaluation: bool = True
-    ):
+            enable_evaluation: bool = True,
+            *,
+            openai_api_key: Optional[str] = None,
+            google_api_key: Optional[str] = None,
+    ) -> None:
         self.model_name = model_name
         self.enable_parallel = enable_parallel
         self.enable_evaluation = enable_evaluation
@@ -41,16 +44,16 @@ class LiteraryFinderGraph:
         # Initialize safety guardrails
         self.safety_guard = ContentSafetyGuard()
 
-        # Initialize agents with OpenAI only
         self.historian = ContextualHistorian(
-            model_name=model_name
+            model_name=model_name, openai_api_key=openai_api_key
         )
-        # self.book_recommender removed
         self.cartographer = LiteraryCartographer(
-            model_name=model_name
+            model_name=model_name,
+            openai_api_key=openai_api_key,
+            google_api_key=google_api_key,
         )
         self.legacy_connector = LegacyConnector(
-            model_name=model_name
+            model_name=model_name, openai_api_key=openai_api_key
         )
 
         # Build graph

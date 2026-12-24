@@ -31,9 +31,11 @@ class LiteraryCartographer(BaseAgent):
     OUTPUT FORMAT: ReadingMap with chronological bibliography, starter recommendations, and thematic groups
     """
 
-    def __init__(self, **kwargs):
+    def __init__(
+            self, *, google_api_key: Optional[str] = None, **kwargs: Any
+    ) -> None:
         super().__init__(**kwargs)
-        self.google_books = GoogleBooksAPI()
+        self.google_books = GoogleBooksAPI(api_key=google_api_key)
         self.tools = self.get_tools()
         self.agent = self._create_agent_executor()
 

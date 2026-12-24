@@ -6,7 +6,7 @@ from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from openai import OpenAI
 from openai.types.chat import ChatCompletion
-from ..utils.retry import exponential_backoff, RetryError
+from ..utils.retry import exponential_backoff
 
 logger = logging.getLogger(__name__)
 
@@ -117,12 +117,9 @@ class OpenAISearchAPI:
             logger.info(f"Found {len(results)} search results for query: {query}")
             return results
 
-        except RetryError as e:
-            logger.error(f"All retry attempts failed for OpenAI web search: {e.last_exception}")
-            return self._create_fallback_result(context, str(e.last_exception))
         except Exception as e:
-            logger.error(f"Error performing OpenAI web search: {e}")
-            return self._create_fallback_result(context, str(e))
+            logger.error("OpenAI search failed (%s)", type(e).__name__)
+            return self._create_fallback_result(context, type(e).__name__)
 
     def _parse_response(self, response, context: str) -> List[SearchResult]:
         """Parse OpenAI response to extract search results."""

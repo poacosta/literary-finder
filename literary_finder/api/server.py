@@ -75,7 +75,6 @@ async def startup_event():
             logger.warning("Some features may be limited or unavailable")
 
         literary_graph = LiteraryFinderGraph(
-            llm_provider="openai",
             enable_parallel=True
         )
 
@@ -123,6 +122,9 @@ async def analyze_author(request: AuthorRequest):
             detail="Literary Finder system not initialized. Check logs for configuration issues."
         )
 
+    if request.llm_provider not in (None, "openai"):
+        raise HTTPException(status_code=400, detail="Only OpenAI is supported")
+
     if not request.author_name or not request.author_name.strip():
         raise HTTPException(
             status_code=400,
@@ -135,14 +137,11 @@ async def analyze_author(request: AuthorRequest):
         logger.info(f"Starting analysis for author: {request.author_name}")
 
         graph = literary_graph
-        if (request.llm_provider != "openai" or
-                request.model_name or
-                request.enable_parallel != True):
+        if request.model_name or request.enable_parallel is False:
             logger.info(f"Creating custom graph with settings: {request.llm_provider}, {request.model_name}")
             graph = LiteraryFinderGraph(
-                llm_provider=request.llm_provider,
                 model_name=request.model_name,
-                enable_parallel=request.enable_parallel
+                enable_parallel=request.enable_parallel is not False
             )
 
         result = graph.process_author(request.author_name.strip())
@@ -187,7 +186,8 @@ async def analyze_author_get(author_name: str):
     return await analyze_author(request)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Run the API from the installed literary-finder-api entry point."""
     import uvicorn
 
     from dotenv import load_dotenv
@@ -201,3 +201,7 @@ if __name__ == "__main__":
         reload=True,
         log_level="info"
     )
+
+
+if __name__ == "__main__":
+    main()

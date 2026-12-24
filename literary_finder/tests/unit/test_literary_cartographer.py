@@ -34,7 +34,13 @@ def test_process_returns_dict(monkeypatch):
     agent._analyze_chronology = lambda query: "Chronology"
     agent._categorize_works = lambda query: "Categories"
     agent._parse_bibliography_results = lambda output, author_name: {"bibliography": output}
+    monkeypatch.setattr(
+        type(agent.agent), "invoke",
+        lambda self, inputs: {"output": "Research result"},
+    )
     result = agent.process("Test Author")
+    assert result["success"] is True
+    assert result["data"]["bibliography"] == "Research result"
     assert isinstance(result, dict)
     assert "data" in result
     assert "bibliography" in result["data"]
@@ -46,7 +52,13 @@ def test_process_empty_author(monkeypatch):
     agent._analyze_chronology = lambda query: ""
     agent._categorize_works = lambda query: ""
     agent._parse_bibliography_results = lambda output, author_name: {"bibliography": output}
+    monkeypatch.setattr(
+        type(agent.agent), "invoke",
+        lambda self, inputs: {"output": "Research result"},
+    )
     result = agent.process("")
+    assert result["success"] is True
+    assert result["data"]["bibliography"] == "Research result"
     assert isinstance(result, dict)
     assert "data" in result
 
