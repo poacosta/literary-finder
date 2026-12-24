@@ -4,9 +4,10 @@
 
 The Literary Finder is an AI-powered system that transforms how readers discover and connect with authors. It leverages a multi-agent architecture to provide deep, contextual, and personalized narratives about your favorite writers.
 
-## Official Publication
+## Publications
 
-- [The Literary Finder: A Multi-Agent System for Deep Literary Discovery](https://app.readytensor.ai/publications/the-literary-finder-a-multi-agent-system-for-deep-literary-discovery-BY7PEDORLEaW)
+- [The Literary Finder: A Multi-Agent System for Deep Literary Discovery](docs/publications/literary-finder-agents/README.md) (July 2025)
+- [The Literary Finder: Production-Ready Multi-Agent System Implementation](docs/publications/literary-finder-production/README.md) (August 2025)
 
 ## Quick Start (Docker-First)
 
