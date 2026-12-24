@@ -22,8 +22,11 @@ Welcome to The Literary Finder on Hugging Face Spaces! This AI-powered system tr
 ## Publications
 
 > [!NOTE]
-> I first published both articles below on Ready Tensor. The platform [announced its closure for December 30, 2026](https://www.readytensor.ai/shutdown/).
-> I’ve republished both articles here so the text and images remain available after the shutdown.
+> I first published both articles below on Ready Tensor, a platform where developers and researchers
+> shared AI projects and explained how they built them. It also offered hands-on AI courses and certifications.
+>
+> When Ready Tensor [announced it would shut down on December 30, 2026](https://www.readytensor.ai/shutdown/),
+> I republished them here to keep the text and images available.
 
 - [The Literary Finder: A Multi-Agent System for Deep Literary Discovery](docs/publications/literary-finder-agents/README.md) (July 2025)
 - [The Literary Finder: Production-Ready Multi-Agent System Implementation](docs/publications/literary-finder-production/README.md) (August 2025)
